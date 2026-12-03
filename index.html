@@ -63,6 +63,7 @@ input[type=date],input[type=password],select{font-size:1.1rem;padding:10px;borde
 .stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:42vh}
 #circle{width:min(70vw,48vh);height:min(70vw,48vh);border-radius:50%;background:var(--rel);transform:scale(.4);transition:transform .5s ease-in-out,background-color .4s}
 #rLabel{text-align:center;font-size:1.7rem;font-weight:800;min-height:2.4em}
+#rAtem{text-align:center;font-size:1.5rem;font-weight:700;min-height:1.6em;margin-bottom:4px}
 #rCount{text-align:center;font-size:3rem;font-weight:800;line-height:1}
 #rRep{text-align:center;color:var(--mut);margin:6px 0 10px}
 .bar{height:10px;background:#21497a;border-radius:5px;overflow:hidden;margin:8px 0}
@@ -83,12 +84,12 @@ input[type=date],input[type=password],select{font-size:1.1rem;padding:10px;borde
 <div id="modal" class="hidden"></div>
 <script>
 "use strict";
-const VERSION = "web-v1";
+const VERSION = "web-v2";
 const KEY = "beckenfit.v1";
 const TAGE = 49;
 
 /* ---------- Speicher ---------- */
-const DEF = {start:null, done:{}, log:[], s:{ton:true, sprache:true, groesse:1, pin:""}};
+const DEF = {start:null, done:{}, log:[], s:{ton:true, sprache:true, atem:true, groesse:1, pin:""}};
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); S.s = Object.assign({}, DEF.s, S.s || {}); }
 catch(e) { S = JSON.parse(JSON.stringify(DEF)); }
@@ -139,7 +140,7 @@ const EX = {
     build:()=>rep(5, ()=>[P("an",2,"Anspannen"),P("halten",5,"Halten – Po und Bauch locker?",{say:"Halten. Po und Bauch locker"}),P("los",2,"Lösen"),P("pause",5,"Pause")])},
   langsam:{name:"Langsam halten", kurz:"Die Grundübung: anspannen, halten, lösen", pos:ALL,
     info:["Beckenboden kräftig anspannen, nach innen und oben ziehen.","Halten und dabei ruhig weiteratmen – nie die Luft anhalten.","Vollständig lösen. Die Pause ist genauso wichtig wie die Spannung."],
-    build:w=>rep(w.reps, ()=>[P("an",2,"Anspannen"),P("halten",w.hold,"Halten – weiter atmen",{say:"Halten"}),P("los",2,"Lösen"),P("pause",Math.max(4,w.hold),"Pause")])},
+    build:w=>rep(w.reps, ()=>[P("an",2,"Anspannen"),P("halten",w.hold,"Halten",{say:"Halten"}),P("los",2,"Lösen"),P("pause",Math.max(4,w.hold),"Pause")])},
   schnell:{name:"Schnelle Impulse", kurz:"Kurz und kräftig anspannen, sofort lösen", pos:ALL,
     info:["Im Sekundentakt: kurz kräftig anspannen, sofort wieder ganz lösen.","Jedes Mal wirklich loslassen, sonst verkrampft der Muskel.","Weiter atmen."],
     build:w=>{ const a=[]; for(let s=1;s<=w.qs;s++){ for(let i=1;i<=w.qr;i++){ a.push(P("an",1,"An",{q:1,rep:i,of:w.qr,set:s,sets:w.qs})); a.push(P("los",1,"Los",{q:1,rep:i,of:w.qr,set:s,sets:w.qs})); } if(s<w.qs) a.push(P("pause",10,"Pause zwischen den Sätzen",{say:"Pause",set:s,sets:w.qs})); } return a; }},
@@ -174,8 +175,8 @@ const EX = {
     info:["Anspannen und kurz halten.","Dann ganz langsam lösen – Stück für Stück, wie ein Ballon, aus dem die Luft langsam entweicht.","Gerade das kontrollierte Lösen ist für die Kontrolle wichtig."],
     build:()=>rep(5, ()=>[P("an",2,"Anspannen"),P("halten",3,"Halten"),P("los",7,"Ganz langsam lösen – Stück für Stück",{say:"Ganz langsam lösen"}),P("pause",5,"Pause")])},
   loslassen:{name:"Bewusstes Loslassen", kurz:"Nach der Spannung tief entspannen", pos:ALL,
-    info:["Einmal kräftig anspannen.","Beim Ausatmen loslassen – und dann noch ein bisschen mehr loslassen.","Der Beckenboden sinkt ganz leicht. Nicht pressen, nur sinken lassen."],
-    build:()=>rep(3, ()=>[P("an",3,"Kräftig anspannen"),P("los",6,"Ausatmen und loslassen – noch mehr loslassen",{say:"Loslassen"}),P("pause",5,"Nachspüren")])},
+    info:["Einatmen, dann beim Ausatmen kräftig anspannen.","Beim Einatmen lösen.","Beim nächsten Ausatmen noch ein bisschen mehr loslassen.","Der Beckenboden sinkt ganz leicht. Nicht pressen, nur sinken lassen."],
+    build:()=>rep(3, ()=>[P("ein",3,"Einatmen – vorbereiten",{say:"Einatmen"}),P("an",3,"Kräftig anspannen"),P("los",3,"Lösen"),P("aus",6,"Ausatmen – noch mehr loslassen",{say:"Ausatmen, noch mehr loslassen"}),P("pause",4,"Nachspüren")])},
   husten:{name:"Hustenschutz", kurz:"Vor Druck automatisch anspannen", pos:ALL,
     info:["Beckenboden anspannen.","Leicht hüsteln und dabei die Spannung halten.","Lösen. So lernt der Beckenboden, bei Druck von selbst mitzuarbeiten."],
     build:()=>rep(5, ()=>[P("an",2,"Anspannen"),P("halten",2,"Leicht hüsteln – Spannung halten",{say:"Hüsteln"}),P("los",2,"Lösen"),P("pause",6,"Pause")])},
@@ -226,7 +227,37 @@ function dayInfo(d){
   const pos = rest ? "liegen" : (dw%2===0 ? "sitzen" : "stehen");
   return {d, er, wi, w:WK[wi], rest, typ, ids, pos, alltag:ALLTAG[((d-1)%ALLTAG.length+ALLTAG.length)%ALLTAG.length]};
 }
-function buildEx(id, wi){ return EX[id].build(Object.assign({idx:wi}, WK[wi])); }
+function buildEx(id, wi){ const ph = EX[id].build(Object.assign({idx:wi}, WK[wi])); return S.s.atem ? breathify(ph) : ph; }
+/* Atemführung: ausatmen = anspannen, einatmen = lösen, beim Halten im Wechsel weiteratmen */
+let GRP = 0;
+function breathify(ph){
+  const out=[]; let qIntro=false;
+  for(let i=0;i<ph.length;i++){
+    const p=Object.assign({},ph[i]); const prev=out[out.length-1];
+    const meta={rep:p.rep,of:p.of,set:p.set,sets:p.sets};
+    if(p.q){ if(!qIntro){ out.push(P("pause",3,"Gleich geht es los",Object.assign({br:"frei",say:"Normal weiteratmen"},meta))); qIntro=true; } p.br="frei"; out.push(p); continue; }
+    if(p.t==="ein"){ p.br="ein"; out.push(p); continue; }
+    if(p.t==="aus"){ p.br="aus"; out.push(p); continue; }
+    if(p.t==="pause"){ p.br="frei"; out.push(p); continue; }
+    if(p.t==="an"){
+      if(prev && !prev.q && prev.t==="an") out.push(P("halten",2,"Spannung halten",Object.assign({br:"ein",say:"Einatmen, Spannung halten"},meta)));
+      p.br="aus"; out.push(p); continue; }
+    if(p.t==="los"){
+      if(prev && !prev.q && prev.t==="los") out.push(P("halten",2,"Spannung halten",Object.assign({br:"aus",say:"Ausatmen, Spannung halten"},meta)));
+      if(p.s>=6){ const a=Math.ceil(p.s/2), g=++GRP;
+        out.push(Object.assign({},p,{s:a,br:"ein",lv:.62,grp:g}));
+        out.push(Object.assign({},p,{s:p.s-a,br:"aus",lv:.4,grp:g,cont:1})); }
+      else { p.br="ein"; out.push(p); }
+      continue; }
+    if(p.t==="halten" || p.t==="halb"){
+      if(p.s<4){ p.br="aus"; out.push(p); continue; }
+      const n=Math.max(2,2*Math.round(p.s/7)), base=Math.floor(p.s/n), ex=p.s%n, g=++GRP;
+      for(let k=0;k<n;k++) out.push(Object.assign({},p,{s:base+(k<ex?1:0),br:k%2===0?"ein":"aus",grp:g,cont:k>0?1:0}));
+      continue; }
+    out.push(p);
+  }
+  return out;
+}
 const dur = ph => ph.reduce((a,p)=>a+p.s, 0);
 
 /* ---------- Ton & Sprache ---------- */
@@ -361,7 +392,8 @@ function viewWissen(){
   <li>Den Harnstrahl nur ein einziges Mal zum Finden kurz anhalten – nicht als Übung. Regelmäßiges Unterbrechen kann die Blasenentleerung stören.</li>
   <li>Po, Bauch und Oberschenkel bleiben locker. Eine Hand auf dem Bauch hilft beim Prüfen.</li></ul></details>
   <details><summary>Richtig üben</summary><ul>
-  <li>Immer weiteratmen. Nie die Luft anhalten oder pressen.</li>
+  <li><b>Atemregel:</b> Ausatmen und anspannen – einatmen und lösen. Beim Ausatmen hebt sich der Beckenboden von selbst etwas mit, das erleichtert das Anspannen.</li>
+  <li>Beim längeren Halten ruhig weiteratmen, die App sagt den Takt an. Nie die Luft anhalten oder pressen.</li>
   <li>Nach jeder Spannung vollständig lösen. Das Lösen ist für die Kontrolle genauso wichtig wie die Kraft.</li>
   <li>Sauber vor viel: lieber weniger Wiederholungen, dafür richtig.</li>
   <li>Muskelkater im Becken ist anfangs möglich und harmlos.</li>
@@ -394,6 +426,7 @@ function viewMehr(){
   <div class="card">
   <label class="sw">Signaltöne<input type="checkbox" data-set="ton" ${s.ton?"checked":""}></label>
   <label class="sw">Sprachansage<input type="checkbox" data-set="sprache" ${s.sprache?"checked":""}></label>
+  <label class="sw">Atemansagen (ein/aus)<input type="checkbox" data-set="atem" ${s.atem?"checked":""}></label>
   <button class="btn sec small" data-act="probe">Ton und Sprache testen</button></div>
   <div class="card"><b>Schriftgröße</b><div class="pos">${["Klein","Normal","Groß","Sehr groß"].map((n,i)=>`<button class="${s.groesse===i?"on":""}" data-font="${i}">${n}</button>`).join("")}</div></div>
   <div class="card"><b>Startdatum</b> <span class="mut">(Tag 1)</span><input type="date" id="stDate" value="${S.start}"><button class="btn sec small" data-act="setStart">Startdatum speichern</button></div>
@@ -479,7 +512,7 @@ function showIntro(){
 }
 function showPlay(){
   $("#run").innerHTML = runTop() + `<p style="text-align:center;margin:6px 0"><b>${EX[R.list[R.ei].id].name}</b></p>
-  <div class="stage"><div id="circle"></div></div><div id="rLabel"></div><div id="rCount"></div><div id="rRep"></div>
+  <div class="stage"><div id="circle"></div></div><div id="rLabel"></div><div id="rAtem"></div><div id="rCount"></div><div id="rRep"></div>
   <div class="row"><button class="btn sec" data-r="pause" id="rPause">⏸ Pause</button><button class="btn sec" data-r="skip">Überspringen</button></div>`;
   R.pi=0; R.lv=.4; R.paused=false; startPhase();
   clearInterval(timer); timer=setInterval(tick,200);
@@ -497,16 +530,29 @@ function startPhase(secs){
   let r = p.of ? (p.set? `Impuls ${p.rep} von ${p.of} · Satz ${p.set} von ${p.sets}` : `Durchgang ${p.rep} von ${p.of}`) : "";
   if(p.set && !p.rep) r = `Satz ${p.set} von ${p.sets} geschafft`;
   $("#rRep").textContent = r;
+  const at=$("#rAtem");
+  if(at){ const b = S.s.atem ? p.br : null;
+    at.textContent = b==="ein" ? "↑ Einatmen" : b==="aus" ? "↓ Ausatmen" : b==="frei" ? "Ruhig weiteratmen" : "";
+    at.style.color = b==="ein" ? "var(--ein)" : b==="aus" ? "var(--rel)" : "var(--mut)"; }
   if(secs===undefined){
-    if(["an","halten","halb"].includes(p.t)) beep(p.q?720:660, p.q?.12:.22); else if(p.t==="ein") beep(520,.18,.15); else if(p.t!=="pause") beep(440, p.q?.12:.22);
-    if(!p.q) say(p.say || p.txt.split(" – ")[0]);
+    if(!p.cont){ if(["an","halten","halb"].includes(p.t)) beep(p.q?720:660, p.q?.12:.22); else if(p.t==="ein") beep(520,.18,.15); else if(p.t!=="pause") beep(440, p.q?.12:.22); }
+    if(!p.q){
+      let sp = p.say || p.txt.split(" – ")[0];
+      if(S.s.atem && (p.br==="ein"||p.br==="aus") && !/^(ein|aus)atmen/i.test(sp)){
+        const w = p.br==="ein" ? "Einatmen" : "Ausatmen";
+        sp = p.cont ? w : w+", "+sp.charAt(0).toLowerCase()+sp.slice(1);
+      }
+      say(sp);
+    }
   }
   tick();
 }
 function tick(){
   if(!R || R.paused) return;
   const left=R.end-Date.now();
-  const cnt=$("#rCount"); if(cnt) cnt.textContent = Math.max(0, Math.ceil(left/1000));
+  const ph=R.list[R.ei].ph, cur=ph[R.pi]; let more=0;
+  if(cur && cur.grp) for(let j=R.pi+1;j<ph.length && ph[j].grp===cur.grp;j++) more+=ph[j].s;
+  const cnt=$("#rCount"); if(cnt) cnt.textContent = Math.max(0, Math.ceil(left/1000)+more);
   if(left<=0){
     R.pi++;
     if(R.pi >= R.list[R.ei].ph.length){ nextEx(); return; }
