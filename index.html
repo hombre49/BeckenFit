@@ -84,12 +84,12 @@ input[type=date],input[type=password],select{font-size:1.1rem;padding:10px;borde
 <div id="modal" class="hidden"></div>
 <script>
 "use strict";
-const VERSION = "web-v2";
+const VERSION = "web-v3";
 const KEY = "beckenfit.v1";
 const TAGE = 49;
 
 /* ---------- Speicher ---------- */
-const DEF = {start:null, done:{}, log:[], s:{ton:true, sprache:true, atem:true, groesse:1, pin:""}};
+const DEF = {start:null, done:{}, log:[], s:{ton:true, sprache:true, atem:true, tempo:1, groesse:1, pin:""}};
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); S.s = Object.assign({}, DEF.s, S.s || {}); }
 catch(e) { S = JSON.parse(JSON.stringify(DEF)); }
@@ -227,7 +227,23 @@ function dayInfo(d){
   const pos = rest ? "liegen" : (dw%2===0 ? "sitzen" : "stehen");
   return {d, er, wi, w:WK[wi], rest, typ, ids, pos, alltag:ALLTAG[((d-1)%ALLTAG.length+ALLTAG.length)%ALLTAG.length]};
 }
-function buildEx(id, wi){ const ph = EX[id].build(Object.assign({idx:wi}, WK[wi])); return S.s.atem ? breathify(ph) : ph; }
+/* Tempo: 0 = sehr ruhig, 1 = ruhig (Standard), 2 = zügig */
+const TEMPO = [
+  {n:"Sehr ruhig", an:5, los:5, zw:4, q:2,   pause:8, chunk:6},
+  {n:"Ruhig",      an:4, los:4, zw:3, q:1.5, pause:6, chunk:5},
+  {n:"Zügig",      an:2, los:2, zw:2, q:1,   pause:4, chunk:3.5}
+];
+const TP = () => TEMPO[S.s.tempo===undefined?1:S.s.tempo] || TEMPO[1];
+function tempo(ph){
+  const T=TP();
+  return ph.map(p0=>{ const p=Object.assign({},p0);
+    if(p.q) p.s=T.q;
+    else if(p.t==="an" || p.t==="ein" || p.t==="aus") p.s=Math.max(p.s,T.an);
+    else if(p.t==="los") p.s=Math.max(p.s,T.los);
+    else if(p.t==="pause") p.s=Math.max(p.s,T.pause);
+    return p; });
+}
+function buildEx(id, wi){ const ph = tempo(EX[id].build(Object.assign({idx:wi}, WK[wi]))); return S.s.atem ? breathify(ph) : ph; }
 /* Atemführung: ausatmen = anspannen, einatmen = lösen, beim Halten im Wechsel weiteratmen */
 let GRP = 0;
 function breathify(ph){
@@ -240,18 +256,18 @@ function breathify(ph){
     if(p.t==="aus"){ p.br="aus"; out.push(p); continue; }
     if(p.t==="pause"){ p.br="frei"; out.push(p); continue; }
     if(p.t==="an"){
-      if(prev && !prev.q && prev.t==="an") out.push(P("halten",2,"Spannung halten",Object.assign({br:"ein",say:"Einatmen, Spannung halten"},meta)));
+      if(prev && !prev.q && prev.t==="an") out.push(P("halten",TP().zw,"Spannung halten",Object.assign({br:"ein",say:"Einatmen, Spannung halten"},meta)));
       p.br="aus"; out.push(p); continue; }
     if(p.t==="los"){
-      if(prev && !prev.q && prev.t==="los") out.push(P("halten",2,"Spannung halten",Object.assign({br:"aus",say:"Ausatmen, Spannung halten"},meta)));
-      if(p.s>=6){ const a=Math.ceil(p.s/2), g=++GRP;
+      if(prev && !prev.q && prev.t==="los") out.push(P("halten",TP().zw,"Spannung halten",Object.assign({br:"aus",say:"Ausatmen, Spannung halten"},meta)));
+      if(p.s>=7){ const a=Math.ceil(p.s/2), g=++GRP;
         out.push(Object.assign({},p,{s:a,br:"ein",lv:.62,grp:g}));
         out.push(Object.assign({},p,{s:p.s-a,br:"aus",lv:.4,grp:g,cont:1})); }
       else { p.br="ein"; out.push(p); }
       continue; }
     if(p.t==="halten" || p.t==="halb"){
-      if(p.s<4){ p.br="aus"; out.push(p); continue; }
-      const n=Math.max(2,2*Math.round(p.s/7)), base=Math.floor(p.s/n), ex=p.s%n, g=++GRP;
+      if(p.s<5){ p.br="aus"; out.push(p); continue; }
+      const n=Math.max(2,2*Math.round(p.s/(2*TP().chunk))), base=Math.floor(p.s/n), ex=p.s%n, g=++GRP;
       for(let k=0;k<n;k++) out.push(Object.assign({},p,{s:base+(k<ex?1:0),br:k%2===0?"ein":"aus",grp:g,cont:k>0?1:0}));
       continue; }
     out.push(p);
@@ -426,6 +442,7 @@ function viewMehr(){
   <div class="card">
   <label class="sw">Signaltöne<input type="checkbox" data-set="ton" ${s.ton?"checked":""}></label>
   <label class="sw">Sprachansage<input type="checkbox" data-set="sprache" ${s.sprache?"checked":""}></label>
+  <div style="padding:6px 0"><b>Tempo</b><div class="pos">${TEMPO.map((t,i)=>`<button class="${(s.tempo===undefined?1:s.tempo)===i?"on":""}" data-tempo="${i}">${t.n}</button>`).join("")}</div></div>
   <label class="sw">Atemansagen (ein/aus)<input type="checkbox" data-set="atem" ${s.atem?"checked":""}></label>
   <button class="btn sec small" data-act="probe">Ton und Sprache testen</button></div>
   <div class="card"><b>Schriftgröße</b><div class="pos">${["Klein","Normal","Groß","Sehr groß"].map((n,i)=>`<button class="${s.groesse===i?"on":""}" data-font="${i}">${n}</button>`).join("")}</div></div>
@@ -458,6 +475,8 @@ $("#app").addEventListener("click", async e=>{
   if(db && !db.dataset.act){ selDay = +db.dataset.day; curPos = null; render(); window.scrollTo(0,0); return; }
   const ex = e.target.closest("[data-ex]");
   if(ex){ selEx = ex.dataset.ex; render(); window.scrollTo(0,0); return; }
+  const tb = e.target.closest("[data-tempo]");
+  if(tb){ S.s.tempo = +tb.dataset.tempo; save(); render(); return; }
   const fb = e.target.closest("[data-font]");
   if(fb){ S.s.groesse = +fb.dataset.font; save(); render(); return; }
   const b = e.target.closest("[data-act]"); if(!b) return;
