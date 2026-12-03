@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Becken-Fit</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Becken-Fit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f2a4a">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0f2a4a;--card:#173a63;--card2:#21497a;--txt:#fff;--mut:#c9d7ea;--acc:#ffb347;--rel:#7cc4ff;--ein:#5fd3c4;--ok:#6fdc8c;--fs:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.45;-webkit-text-size-adjust:100%}
+main{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 110px);max-width:780px;margin:0 auto}
+h1{font-size:1.5rem;margin:.2em 0 .4em}
+h2{font-size:1.2rem;margin:1.1em 0 .5em}
+p{margin:.4em 0}
+.mut{color:var(--mut)}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}
+.btn{display:block;width:100%;padding:18px 14px;font-size:1.1rem;border-radius:14px;border:0;background:var(--acc);color:#10233d;font-weight:700;margin:10px 0;cursor:pointer;font-family:inherit}
+.btn.sec{background:var(--card2);color:#fff}
+.btn.small{padding:12px;font-size:.95rem}
+.btn.warn{background:#c8553d;color:#fff}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.pos{display:flex;gap:8px;margin:8px 0}
+.pos button{flex:1;padding:14px 4px;border-radius:14px;border:3px solid transparent;background:var(--card2);color:#fff;font-size:1rem;font-family:inherit}
+.pos button.on{border-color:var(--acc);background:#2b5b93}
+.pos button span{display:block;font-size:1.6rem}
+.exl{list-style:none;padding:0;margin:0}
+.exl li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #2a5185}
+.exl li:last-child{border-bottom:0}
+.exl li.skip{opacity:.45;text-decoration:line-through}
+.tag{display:inline-block;background:var(--card2);border-radius:8px;padding:2px 10px;font-size:.85rem;margin-right:6px}
+.ok{color:var(--ok);font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0b2039;display:flex;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid #23466f;z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:10px 2px 12px;font-size:.78rem;font-family:inherit}
+nav button span{display:block;font-size:1.5rem;line-height:1.3}
+nav button.on{color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.grid button{aspect-ratio:1;border-radius:10px;border:2px solid transparent;background:var(--card2);color:#fff;font-size:1rem;font-family:inherit;padding:0}
+.grid button.done{background:#2f7a4d}
+.grid button.today{border-color:var(--acc)}
+.grid button.fut{opacity:.55}
+.wk{font-size:.9rem;color:var(--mut);margin:12px 0 4px}
+details{background:var(--card);border-radius:14px;margin:10px 0;padding:4px 16px}
+summary{font-weight:700;padding:12px 0;font-size:1.05rem;cursor:pointer}
+details ul,details ol{padding-left:1.2em}
+details li{margin:.35em 0}
+label.sw{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:1.05rem}
+label.sw input{width:28px;height:28px}
+input[type=date],input[type=password],select{font-size:1.1rem;padding:10px;border-radius:10px;border:0;width:100%;font-family:inherit}
+#run{position:fixed;inset:0;background:#0a1f38;z-index:20;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 16px);overflow:auto}
+.hidden{display:none!important}
+.rtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rtop button{background:var(--card2);color:#fff;border:0;border-radius:12px;font-size:1rem;padding:10px 14px;font-family:inherit}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:42vh}
+#circle{width:min(70vw,48vh);height:min(70vw,48vh);border-radius:50%;background:var(--rel);transform:scale(.4);transition:transform .5s ease-in-out,background-color .4s}
+#rLabel{text-align:center;font-size:1.7rem;font-weight:800;min-height:2.4em}
+#rCount{text-align:center;font-size:3rem;font-weight:800;line-height:1}
+#rRep{text-align:center;color:var(--mut);margin:6px 0 10px}
+.bar{height:10px;background:#21497a;border-radius:5px;overflow:hidden;margin:8px 0}
+.bar div{height:100%;background:var(--acc);width:0}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.pad{display:grid;grid-template-columns:repeat(3,80px);gap:14px;margin-top:20px}
+.pad button{height:80px;border-radius:50%;border:0;background:var(--card2);color:#fff;font-size:1.8rem;font-family:inherit}
+.dots{font-size:2rem;letter-spacing:.4em;min-height:1.5em}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+#modal .card{max-width:520px;width:100%}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="run" class="hidden"></div>
+<div id="lock" class="hidden"></div>
+<div id="modal" class="hidden"></div>
+<script>
+"use strict";
+const VERSION = "web-v1";
+const KEY = "beckenfit.v1";
+const TAGE = 49;
+
+/* ---------- Speicher ---------- */
+const DEF = {start:null, done:{}, log:[], s:{ton:true, sprache:true, groesse:1, pin:""}};
+let S;
+try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); S.s = Object.assign({}, DEF.s, S.s || {}); }
+catch(e) { S = JSON.parse(JSON.stringify(DEF)); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+/* ---------- Datum ---------- */
+const z = n => String(n).padStart(2,"0");
+const ds = d => d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());
+const today = () => ds(new Date());
+const pu = s => { const [y,m,d] = s.split("-").map(Number); return Date.UTC(y,m-1,d); };
+const diff = (a,b) => Math.round((pu(b)-pu(a))/864e5);
+const dayNo = () => S.start ? diff(S.start, today())+1 : 0;
+function dateOf(n){ return new Date(pu(S.start)+(n-1)*864e5).toLocaleDateString("de-DE",{timeZone:"UTC",weekday:"short",day:"numeric",month:"numeric"}); }
+const fmtMin = s => { const m = Math.round(s/60); return m < 1 ? "unter 1 Min." : m+" Min."; };
+
+/* ---------- Haltungen ---------- */
+const POS = {
+  sitzen:{n:"Sitzen", i:"🪑", t:"Aufrecht auf einem festen Stuhl sitzen, Füße flach auf dem Boden, etwa hüftbreit. Das Gewicht ruht gleichmäßig auf beiden Sitzknochen. Schultern locker."},
+  stehen:{n:"Stehen", i:"🧍", t:"Aufrecht stehen, Füße hüftbreit, Knie locker (nicht durchgedrückt). Wer mag, hält sich an einer Stuhllehne oder am Tisch fest."},
+  liegen:{n:"Liegen", i:"🛏️", t:"Auf dem Rücken im Bett liegen, Kopf auf dem Kissen, Beine ausgestreckt. Angenehm ist ein Kissen unter den Knien."}
+};
+const ALL = ["sitzen","stehen","liegen"];
+
+/* ---------- Wochen ---------- */
+const WK = [
+  {name:"Kennenlernen", ziel:"Muskel finden, ruhig atmen, sauber lösen.", hold:3, reps:6, qr:5, qs:1, aus:15},
+  {name:"Grundlagen", ziel:"Halten und schnelle Impulse.", hold:4, reps:8, qr:8, qs:2, aus:15},
+  {name:"Aufbau", ziel:"Stufenweise steuern, vorne und hinten unterscheiden.", hold:5, reps:8, qr:10, qs:2, aus:15},
+  {name:"Kraft", ziel:"Länger halten, Abläufe verbinden.", hold:6, reps:10, qr:10, qs:2, aus:15},
+  {name:"Kontrolle", ziel:"Kraft dosieren und langsam lösen.", hold:7, reps:10, qr:12, qs:3, aus:20},
+  {name:"Ausdauer", ziel:"Spannung lange und ruhig halten.", hold:8, reps:10, qr:12, qs:3, aus:30},
+  {name:"Festigen", ziel:"Alles verbinden und sicher beherrschen.", hold:10, reps:10, qr:15, qs:3, aus:40}
+];
+
+/* ---------- Übungen ---------- */
+const P = (t,s,txt,o) => Object.assign({t,s,txt}, o||{});
+function rep(n, fn){ const a=[]; for(let i=1;i<=n;i++) fn(i).forEach(p => a.push(Object.assign({}, p, {rep:i, of:n}))); return a; }
+
+const EX = {
+  bauchatmung:{name:"Ruhige Bauchatmung", kurz:"Ankommen und den Beckenboden ganz locker lassen", pos:ALL,
+    info:["Eine Hand auf den Bauch legen.","Beim Einatmen wird der Bauch weit, der Beckenboden sinkt ganz leicht.","Beim Ausatmen alles locker lassen. Nichts anspannen."],
+    build:(w,n)=>rep(n||6, ()=>[P("ein",4,"Einatmen – Bauch wird weit",{say:"Einatmen"}),P("aus",6,"Ausatmen – alles locker",{say:"Ausatmen"})])},
+  finden:{name:"Muskel finden", kurz:"Den Beckenboden sanft spüren", pos:ALL,
+    info:["Ruhig einatmen.","Beim Ausatmen sanft anspannen – so, als wolltest du einen Wind zurückhalten und gleichzeitig den Harnstrahl bremsen.","Du spürst ein leichtes Heben nach innen und oben. Po, Bauch und Oberschenkel bleiben locker.","Dann ganz lösen und nachspüren."],
+    build:()=>rep(5, ()=>[P("ein",4,"Einatmen"),P("an",4,"Ausatmen – sanft anspannen",{lv:.7,say:"Sanft anspannen"}),P("los",3,"Lösen"),P("pause",4,"Nachspüren")])},
+  isolation:{name:"Ohne Mithelfer", kurz:"Nur der Beckenboden arbeitet", pos:ALL,
+    info:["Eine Hand auf den Bauch, die andere seitlich an den Po legen.","Beckenboden anspannen und halten.","Prüfen: Bauch, Po und Oberschenkel bleiben weich. Die Atmung läuft weiter."],
+    build:()=>rep(5, ()=>[P("an",2,"Anspannen"),P("halten",5,"Halten – Po und Bauch locker?",{say:"Halten. Po und Bauch locker"}),P("los",2,"Lösen"),P("pause",5,"Pause")])},
+  langsam:{name:"Langsam halten", kurz:"Die Grundübung: anspannen, halten, lösen", pos:ALL,
+    info:["Beckenboden kräftig anspannen, nach innen und oben ziehen.","Halten und dabei ruhig weiteratmen – nie die Luft anhalten.","Vollständig lösen. Die Pause ist genauso wichtig wie die Spannung."],
+    build:w=>rep(w.reps, ()=>[P("an",2,"Anspannen"),P("halten",w.hold,"Halten – weiter atmen",{say:"Halten"}),P("los",2,"Lösen"),P("pause",Math.max(4,w.hold),"Pause")])},
+  schnell:{name:"Schnelle Impulse", kurz:"Kurz und kräftig anspannen, sofort lösen", pos:ALL,
+    info:["Im Sekundentakt: kurz kräftig anspannen, sofort wieder ganz lösen.","Jedes Mal wirklich loslassen, sonst verkrampft der Muskel.","Weiter atmen."],
+    build:w=>{ const a=[]; for(let s=1;s<=w.qs;s++){ for(let i=1;i<=w.qr;i++){ a.push(P("an",1,"An",{q:1,rep:i,of:w.qr,set:s,sets:w.qs})); a.push(P("los",1,"Los",{q:1,rep:i,of:w.qr,set:s,sets:w.qs})); } if(s<w.qs) a.push(P("pause",10,"Pause zwischen den Sätzen",{say:"Pause",set:s,sets:w.qs})); } return a; }},
+  atem:{name:"Atem-Kopplung", kurz:"Ausatmen = anspannen, einatmen = lösen", pos:ALL,
+    info:["Beim Einatmen bleibt der Beckenboden locker.","Beim Ausatmen sanft bis kräftig anspannen.","So lernt der Körper, Spannung und Atmung zu verbinden – ohne Pressen."],
+    build:w=>rep(w.idx<2?6:8, ()=>[P("ein",4,"Einatmen – locker lassen",{say:"Einatmen, locker"}),P("an",4,"Ausatmen und anspannen",{say:"Ausatmen, anspannen"})]).concat([P("los",4,"Ganz lösen")])},
+  fahrstuhl:{name:"Fahrstuhl", kurz:"Spannung in Stufen auf- und abbauen", pos:ALL,
+    info:["Stell dir einen Fahrstuhl vor.","1. Etage leicht, 2. Etage mittel, 3. Etage kräftig anspannen.","Dann Etage für Etage wieder nach unten – kontrolliert lösen.","Genau diese Feinsteuerung hilft bei der Kontrolle."],
+    build:w=>rep(Math.min(5,3+Math.floor(w.idx/2)), ()=>[P("an",3,"1. Etage – leicht",{lv:.55,say:"Erste Etage"}),P("an",3,"2. Etage – mittel",{lv:.78,say:"Zweite Etage"}),P("an",3,"3. Etage – kräftig",{lv:1,say:"Dritte Etage"}),P("halten",2,"Oben halten",{say:"Halten"}),P("los",3,"Abwärts – 2. Etage",{lv:.78,say:"Zweite Etage"}),P("los",3,"1. Etage",{lv:.55,say:"Erste Etage"}),P("los",3,"Erdgeschoss – ganz lösen",{lv:.4,say:"Ganz lösen"}),P("pause",8,"Pause")])},
+  vorne:{name:"Vorne anspannen", kurz:"Nur den vorderen Teil ansteuern", pos:ALL,
+    info:["Vorne liegt der Teil, der den Harnstrahl bremst.","Beim Anspannen zieht sich der Penis leicht zurück und die Hoden heben sich etwas.","Der After bleibt dabei möglichst locker.","Dieser vordere Teil ist für die Kontrolle beim Samenerguss besonders wichtig."],
+    build:w=>rep(6, ()=>[P("an",2,"Nur vorne anspannen",{say:"Vorne anspannen"}),P("halten",Math.min(w.hold,6),"Halten"),P("los",2,"Lösen"),P("pause",5,"Pause")])},
+  hinten:{name:"Hinten anspannen", kurz:"Nur den hinteren Teil ansteuern", pos:ALL,
+    info:["Den After sanft schließen, als wolltest du einen Wind zurückhalten.","Vorne bleibt möglichst locker.","Es ist normal, dass die Trennung anfangs schwerfällt."],
+    build:w=>rep(6, ()=>[P("an",2,"Nur hinten anspannen",{say:"Hinten anspannen"}),P("halten",Math.min(w.hold,6),"Halten"),P("los",2,"Lösen"),P("pause",5,"Pause")])},
+  welle:{name:"Welle", kurz:"Von hinten nach vorne anspannen, umgekehrt lösen", pos:ALL,
+    info:["Zuerst hinten anspannen, dann vorne dazunehmen.","Beides kurz halten.","Erst vorne lösen, dann hinten."],
+    build:()=>rep(5, ()=>[P("an",2,"Hinten anspannen",{lv:.6}),P("an",2,"Vorne dazunehmen",{lv:.85}),P("halten",3,"Beides halten",{say:"Halten"}),P("los",2,"Vorne lösen",{lv:.6}),P("los",2,"Hinten lösen",{lv:.4}),P("pause",6,"Pause")])},
+  pyramide:{name:"Pyramide", kurz:"Haltezeit steigt an und fällt wieder", pos:ALL,
+    info:["Die Haltezeit wird von Stufe zu Stufe länger und dann wieder kürzer.","Nach jeder Stufe vollständig lösen.","Atmung läuft immer weiter."],
+    build:w=>{ const h = w.idx<5 ? [2,4,6,4,2] : [2,4,6,8,6,4,2]; const a=[]; h.forEach((x,i)=>{ const o={rep:i+1,of:h.length}; a.push(P("an",2,"Anspannen",o),P("halten",x,"Halten – "+x+" Sekunden",Object.assign({say:"Halten"},o)),P("los",2,"Lösen",o),P("pause",Math.max(4,Math.round(x*.75)),"Pause",o)); }); return a; }},
+  ausdauer:{name:"Ausdauer mit halber Kraft", kurz:"Mittlere Spannung lange halten", pos:ALL,
+    info:["Nur mit etwa halber Kraft anspannen.","Diese Spannung ruhig und gleichmäßig halten.","Atmung ganz normal weiterlaufen lassen.","Wenn die Spannung nachlässt: neu ansetzen, nicht verkrampfen."],
+    build:w=>rep(w.idx<5?2:3, ()=>[P("an",3,"Auf halbe Kraft anspannen",{lv:.72,say:"Halbe Kraft"}),P("halb",w.aus,"Halbe Kraft halten – ruhig atmen",{say:"Halten"}),P("los",3,"Lösen"),P("pause",15,"Pause")])},
+  halbe:{name:"Feindosierung", kurz:"Viertel, halbe und volle Kraft unterscheiden", pos:ALL,
+    info:["Erst nur ganz leicht anspannen (Viertel Kraft), lösen.","Dann halbe Kraft, lösen.","Dann volle Kraft, lösen.","Ziel: die Spannung bewusst dosieren können."],
+    build:()=>rep(4, ()=>[P("an",3,"Viertel Kraft",{lv:.5}),P("los",3,"Lösen"),P("an",3,"Halbe Kraft",{lv:.72}),P("los",3,"Lösen"),P("an",3,"Volle Kraft",{lv:1}),P("los",4,"Lösen"),P("pause",6,"Pause")])},
+  rhythmus:{name:"Rhythmuswechsel", kurz:"Kurze Impulse, dann lange Spannung", pos:ALL,
+    info:["Drei kurze Impulse im Sekundentakt.","Danach einmal lang anspannen und halten.","Vollständig lösen."],
+    build:()=>rep(4, ()=>[P("an",1,"An",{q:1}),P("los",1,"Los",{q:1}),P("an",1,"An",{q:1}),P("los",1,"Los",{q:1}),P("an",1,"An",{q:1}),P("los",1,"Los",{q:1}),P("an",2,"Jetzt lang anspannen",{say:"Lang anspannen"}),P("halten",4,"Halten"),P("los",2,"Lösen"),P("pause",6,"Pause")])},
+  langsamLoesen:{name:"Langsam lösen", kurz:"Spannung ganz allmählich abgeben", pos:ALL,
+    info:["Anspannen und kurz halten.","Dann ganz langsam lösen – Stück für Stück, wie ein Ballon, aus dem die Luft langsam entweicht.","Gerade das kontrollierte Lösen ist für die Kontrolle wichtig."],
+    build:()=>rep(5, ()=>[P("an",2,"Anspannen"),P("halten",3,"Halten"),P("los",7,"Ganz langsam lösen – Stück für Stück",{say:"Ganz langsam lösen"}),P("pause",5,"Pause")])},
+  loslassen:{name:"Bewusstes Loslassen", kurz:"Nach der Spannung tief entspannen", pos:ALL,
+    info:["Einmal kräftig anspannen.","Beim Ausatmen loslassen – und dann noch ein bisschen mehr loslassen.","Der Beckenboden sinkt ganz leicht. Nicht pressen, nur sinken lassen."],
+    build:()=>rep(3, ()=>[P("an",3,"Kräftig anspannen"),P("los",6,"Ausatmen und loslassen – noch mehr loslassen",{say:"Loslassen"}),P("pause",5,"Nachspüren")])},
+  husten:{name:"Hustenschutz", kurz:"Vor Druck automatisch anspannen", pos:ALL,
+    info:["Beckenboden anspannen.","Leicht hüsteln und dabei die Spannung halten.","Lösen. So lernt der Beckenboden, bei Druck von selbst mitzuarbeiten."],
+    build:()=>rep(5, ()=>[P("an",2,"Anspannen"),P("halten",2,"Leicht hüsteln – Spannung halten",{say:"Hüsteln"}),P("los",2,"Lösen"),P("pause",6,"Pause")])},
+  aufstehen:{name:"Aufstehen mit Spannung", kurz:"Beckenboden im Alltag mitnehmen", pos:["sitzen"],
+    info:["Auf einem stabilen Stuhl, am besten mit Armlehnen. Die Hände dürfen helfen.","Im Sitzen anspannen.","Aufstehen und die Spannung dabei halten.","Im Stand lösen, wieder hinsetzen und ausruhen."],
+    build:()=>rep(5, ()=>[P("an",2,"Im Sitzen anspannen",{say:"Anspannen"}),P("halten",4,"Aufstehen – Spannung halten",{say:"Aufstehen, Spannung halten"}),P("los",2,"Im Stand lösen",{say:"Lösen"}),P("pause",7,"Wieder hinsetzen, ausruhen",{say:"Hinsetzen"})])},
+  zehen:{name:"Fersen heben mit Spannung", kurz:"Leichte Kräftigung im Stehen", pos:["stehen"],
+    info:["An einer Stuhllehne oder Arbeitsplatte festhalten.","Beckenboden anspannen.","Die Fersen nur wenige Zentimeter anheben, Spannung halten.","Fersen absenken und lösen."],
+    build:()=>rep(6, ()=>[P("an",2,"Anspannen"),P("halten",3,"Fersen leicht anheben – festhalten",{say:"Fersen heben"}),P("los",2,"Fersen absenken, lösen",{say:"Absenken, lösen"}),P("pause",5,"Pause")])}
+};
+const EXORDER = ["bauchatmung","finden","isolation","langsam","schnell","atem","fahrstuhl","vorne","hinten","welle","pyramide","ausdauer","halbe","rhythmus","langsamLoesen","loslassen","husten","aufstehen","zehen"];
+
+/* ---------- 49-Tage-Plan ---------- */
+const PL = [
+  {A:["bauchatmung","finden","langsam","loslassen"], B:["bauchatmung","finden","isolation","langsam","loslassen"]},
+  {A:["atem","isolation","langsam","schnell","loslassen"], B:["bauchatmung","langsam","schnell","husten","loslassen"]},
+  {A:["atem","fahrstuhl","langsam","schnell","langsamLoesen"], B:["atem","vorne","hinten","langsam","aufstehen","loslassen"]},
+  {A:["atem","pyramide","schnell","welle","loslassen"], B:["atem","fahrstuhl","vorne","hinten","rhythmus","zehen","loslassen"]},
+  {A:["atem","halbe","langsamLoesen","ausdauer","schnell","loslassen"], B:["atem","welle","fahrstuhl","rhythmus","husten","loslassen"]},
+  {A:["atem","langsam","ausdauer","pyramide","schnell","loslassen"], B:["atem","halbe","vorne","hinten","langsamLoesen","aufstehen","loslassen"]},
+  {A:["atem","fahrstuhl","pyramide","halbe","schnell","loslassen"], B:["atem","welle","ausdauer","rhythmus","langsamLoesen","zehen","loslassen"]}
+];
+const REST = ["bauchatmung","loslassen","langsamLoesen","bauchatmung"];
+const ALLTAG = [
+  "Beim Aufstehen vom Stuhl kurz den Beckenboden anspannen.",
+  "Beim Zähneputzen einmal 5 Sekunden halten.",
+  "An jeder roten Ampel oder Kasse: 3 kurze Impulse.",
+  "Vor dem Husten, Niesen oder Heben kurz anspannen.",
+  "Beim Warten auf Kaffee oder Wasserkocher: einmal Fahrstuhl.",
+  "Beim Spaziergang etwa alle 20 Schritte kurz anspannen.",
+  "In der Werbepause: 10 schnelle Impulse.",
+  "Nach dem Wasserlassen (nicht währenddessen) einmal kräftig anspannen.",
+  "Beim Treppensteigen leicht mitspannen.",
+  "Beim Tragen von Einkaufstaschen leicht mitspannen.",
+  "Vor dem Einschlafen dreimal bewusst ganz loslassen.",
+  "Beim Telefonieren 5-mal langsam halten.",
+  "Im Wartezimmer oder Bus: unbemerkt 5-mal halten.",
+  "Beim Fernsehen 2 Minuten ruhig mit halber Kraft spannen und lösen."
+];
+
+function dayInfo(d){
+  const er = d > TAGE;
+  const wi = Math.max(0, Math.min(6, Math.floor((d-1)/7)));
+  const dw = ((d-1)%7+7)%7;
+  const rest = dw === 6;
+  const typ = rest ? "R" : (dw%2===0 ? "A" : "B");
+  const ids = rest ? REST : PL[wi][typ];
+  const pos = rest ? "liegen" : (dw%2===0 ? "sitzen" : "stehen");
+  return {d, er, wi, w:WK[wi], rest, typ, ids, pos, alltag:ALLTAG[((d-1)%ALLTAG.length+ALLTAG.length)%ALLTAG.length]};
+}
+function buildEx(id, wi){ return EX[id].build(Object.assign({idx:wi}, WK[wi])); }
+const dur = ph => ph.reduce((a,p)=>a+p.s, 0);
+
+/* ---------- Ton & Sprache ---------- */
+let actx = null, voice = null;
+function initAudio(){
+  try { if(!actx){ const AC = window.AudioContext || window.webkitAudioContext; if(AC) actx = new AC(); } if(actx && actx.state==="suspended") actx.resume(); } catch(e){}
+  try { const v = speechSynthesis.getVoices(); voice = v.find(x=>/^de/i.test(x.lang)) || null; } catch(e){}
+}
+function beep(f, d, vol){
+  if(!S.s.ton || !actx) return;
+  try { const o=actx.createOscillator(), g=actx.createGain(); o.type="sine"; o.frequency.value=f; const t=actx.currentTime;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||.3,t+.02); g.gain.exponentialRampToValueAtTime(0.0001,t+(d||.2));
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+(d||.2)+.05); } catch(e){}
+}
+function say(t){
+  if(!S.s.sprache || !window.speechSynthesis) return;
+  try { speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=.95; if(voice) u.voice=voice; speechSynthesis.speak(u); } catch(e){}
+}
+let wl = null;
+async function wake(on){
+  try { if(on){ if("wakeLock" in navigator) wl = await navigator.wakeLock.request("screen"); } else if(wl){ await wl.release(); wl=null; } } catch(e){}
+}
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible" && R && !R.paused) wake(true); });
+
+/* ---------- Oberfläche ---------- */
+const $ = s => document.querySelector(s);
+let tab = "heute", selDay = null, selEx = null, curPos = null;
+function applyFont(){ document.documentElement.style.setProperty("--fs", [18,20,23,26][S.s.groesse] + "px"); }
+
+const TABS = [["heute","🏠","Heute"],["plan","📅","Plan"],["uebungen","📋","Übungen"],["wissen","💡","Wissen"],["mehr","⚙️","Mehr"]];
+function renderNav(){
+  $("#nav").innerHTML = TABS.map(t=>`<button class="${tab===t[0]?"on":""}" data-tab="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join("");
+}
+$("#nav").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; tab=b.dataset.tab; selDay=null; selEx=null; curPos=null; render(); window.scrollTo(0,0); });
+
+function render(){
+  applyFont(); renderNav();
+  if(!S.start){ $("#app").innerHTML = viewStart(); $("#nav").classList.add("hidden"); return; }
+  $("#nav").classList.remove("hidden");
+  let h = "";
+  if(tab==="heute") h = viewDay(dayNo(), true);
+  else if(tab==="plan") h = selDay ? viewDay(selDay, false) : viewPlan();
+  else if(tab==="uebungen") h = selEx ? viewEx(selEx) : viewExList();
+  else if(tab==="wissen") h = viewWissen();
+  else h = viewMehr();
+  $("#app").innerHTML = h;
+}
+
+function viewStart(){
+  return `<h1>Becken-Fit</h1>
+  <div class="card"><p>Beckenbodentraining für Männer – 49 Tage, täglich etwa 5 bis 10 Minuten.</p>
+  <p>Alle Übungen gehen im <b>Sitzen</b> oder <b>Stehen</b>, auf Wunsch auch im <b>Liegen</b>. Keine Verrenkungen.</p>
+  <p>Ziel: den Beckenboden kräftigen, fein steuern und bewusst lösen können – die Grundlage für mehr Kontrolle beim Samenerguss.</p></div>
+  <div class="card"><b>Wichtig vorab</b><ul>
+  <li>Beim Üben nie die Luft anhalten oder pressen.</li>
+  <li>Nicht während des Wasserlassens üben.</li>
+  <li>Bei Schmerzen aufhören.</li>
+  <li>Nach einer Prostata-Operation, Bestrahlung oder bei Beschwerden im Becken vorher mit dem Arzt sprechen.</li></ul></div>
+  <button class="btn" data-act="startToday">Heute mit Tag 1 beginnen</button>
+  <div class="card"><p>Oder ein anderes Startdatum wählen:</p><input type="date" id="stDate" value="${today()}"><button class="btn sec" data-act="startDate">Mit diesem Datum beginnen</button></div>`;
+}
+
+function exListHtml(ids, wi, pos){
+  return `<ul class="exl">` + ids.map(id=>{
+    const e = EX[id], ok = e.pos.includes(pos);
+    return `<li class="${ok?"":"skip"}"><span>${e.name}${ok?"":" <small>(nicht im "+POS[pos].n+")</small>"}</span><span class="mut">${fmtMin(dur(buildEx(id,wi)))}</span></li>`;
+  }).join("") + `</ul>`;
+}
+
+function viewDay(d, isToday){
+  if(d < 1) return `<h1>Becken-Fit</h1><div class="card"><p>Das Programm beginnt am <b>${dateOf(1)}</b>.</p></div><button class="btn sec" data-act="startToday">Doch heute beginnen</button>`;
+  const I = dayInfo(d);
+  if(!curPos) curPos = I.pos;
+  const pos = curPos || I.pos;
+  const okIds = I.ids.filter(id=>EX[id].pos.includes(pos));
+  const total = okIds.reduce((a,id)=>a+dur(buildEx(id,I.wi)),0);
+  const done = S.done[d] ? S.done[d].n : 0;
+  let head;
+  if(I.er) head = `<h1>Erhaltung</h1><p class="mut">Die 49 Tage sind geschafft. Zum Festhalten des Erfolgs: weiter mit Übungen aus Woche 7, gern 3- bis 4-mal pro Woche. (Tag ${d})</p>`;
+  else head = `<h1>${isToday?"Heute: ":""}Tag ${d} von ${TAGE}</h1><p class="mut">${dateOf(d)} · Woche ${I.wi+1}: ${I.w.name}${I.rest?" · Ruhetag (leicht)":""}</p>`;
+  return `${!isToday?`<button class="btn sec small" data-act="backPlan">← Zurück zum Plan</button>`:""}
+  ${head}
+  ${!I.er?`<div class="bar"><div style="width:${Math.min(100,Math.round(Object.keys(S.done).filter(k=>+k<=TAGE).length/TAGE*100))}%"></div></div>`:""}
+  <div class="card"><b>Ziel dieser Woche:</b> ${I.w.ziel}</div>
+  <h2>Haltung wählen</h2>
+  <div class="pos">${ALL.map(p=>`<button class="${p===pos?"on":""}" data-pos="${p}"><span>${POS[p].i}</span>${POS[p].n}</button>`).join("")}</div>
+  <p class="mut">${p2(pos===I.pos?"Vorschlag für diesen Tag.":"Vorschlag für diesen Tag wäre: "+POS[I.pos].n+".")}</p>
+  <div class="card"><b>Übungen</b> · etwa ${fmtMin(total)}${exListHtml(I.ids, I.wi, pos)}</div>
+  <button class="btn" data-act="go" data-day="${d}">▶ Training starten</button>
+  ${done?`<p class="ok">✓ An diesem Tag ${done}× geübt.</p>`:""}
+  <div class="card"><b>Aufgabe für den Alltag</b><p>${I.alltag}</p></div>
+  <p class="mut">Am besten einmal täglich. Ein zweiter Durchgang am Abend ist erlaubt, mehr bringt nicht mehr.</p>`;
+}
+const p2 = s => s;
+
+function streak(){
+  const set = new Set(S.log.map(l=>l.date)); let n=0; let d=new Date();
+  if(!set.has(ds(d))) d.setDate(d.getDate()-1);
+  while(set.has(ds(d))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function viewPlan(){
+  const t = dayNo();
+  const cnt = Object.keys(S.done).filter(k=>+k>=1 && +k<=TAGE).length;
+  let h = `<h1>49-Tage-Plan</h1><div class="card"><p><b>${cnt}</b> von ${TAGE} Tagen geübt · Serie: <b>${streak()}</b> Tag(e) in Folge</p><p class="mut">Gelb umrandet = heute, grün = geübt. Tippe auf einen Tag, um ihn zu öffnen.</p></div>`;
+  for(let w=0; w<7; w++){
+    h += `<div class="wk">Woche ${w+1}: ${WK[w].name}</div><div class="grid">`;
+    for(let i=1;i<=7;i++){ const d=w*7+i;
+      h += `<button class="${S.done[d]?"done":""} ${d===t?"today":""} ${d>t?"fut":""}" data-day="${d}">${S.done[d]?"✓":d}</button>`; }
+    h += `</div>`;
+  }
+  return h;
+}
+function viewExList(){
+  return `<h1>Alle Übungen</h1><p class="mut">${EXORDER.length} Übungen. Tippe eine an, um sie zu lesen oder einzeln zu üben.</p>` +
+    EXORDER.map(id=>{ const e=EX[id]; return `<div class="card" data-ex="${id}"><b>${e.name}</b><p class="mut">${e.kurz}</p>${e.pos.length<3?`<span class="tag">nur ${POS[e.pos[0]].n}</span>`:""}</div>`; }).join("");
+}
+function viewEx(id){
+  const e = EX[id], wi = Math.max(0, Math.min(6, Math.floor((Math.max(1,dayNo())-1)/7)));
+  const pos = e.pos.includes(curPos||"sitzen") ? (curPos||"sitzen") : e.pos[0];
+  return `<button class="btn sec small" data-act="backEx">← Zurück</button><h1>${e.name}</h1><p class="mut">${e.kurz}</p>
+  <div class="card"><ol>${e.info.map(x=>`<li>${x}</li>`).join("")}</ol></div>
+  <p>Dauer in der aktuellen Woche: etwa ${fmtMin(dur(buildEx(id,wi)))}</p>
+  <button class="btn" data-act="single" data-id="${id}" data-pos="${pos}">▶ Einzeln üben (${POS[pos].n})</button>`;
+}
+
+function viewWissen(){
+  return `<h1>Wissen</h1>
+  <details open><summary>Den Muskel finden</summary><ul>
+  <li>Stell dir vor, du willst einen Wind zurückhalten und gleichzeitig den Harnstrahl bremsen. Die Muskeln, die du dabei spürst, sind der Beckenboden.</li>
+  <li>Beim Anspannen hebt sich der Bereich zwischen Hodensack und After leicht nach innen und oben. Der Penis zieht sich etwas zurück, die Hoden heben sich leicht.</li>
+  <li>Den Harnstrahl nur ein einziges Mal zum Finden kurz anhalten – nicht als Übung. Regelmäßiges Unterbrechen kann die Blasenentleerung stören.</li>
+  <li>Po, Bauch und Oberschenkel bleiben locker. Eine Hand auf dem Bauch hilft beim Prüfen.</li></ul></details>
+  <details><summary>Richtig üben</summary><ul>
+  <li>Immer weiteratmen. Nie die Luft anhalten oder pressen.</li>
+  <li>Nach jeder Spannung vollständig lösen. Das Lösen ist für die Kontrolle genauso wichtig wie die Kraft.</li>
+  <li>Sauber vor viel: lieber weniger Wiederholungen, dafür richtig.</li>
+  <li>Muskelkater im Becken ist anfangs möglich und harmlos.</li>
+  <li>Einmal täglich reicht. Regelmäßigkeit zählt mehr als Dauer.</li></ul></details>
+  <details><summary>Was bringen die 49 Tage?</summary><ul>
+  <li>Studien deuten darauf hin, dass gezieltes Beckenbodentraining bei vorzeitigem Samenerguss helfen kann. Viele Männer bemerken nach einigen Wochen eine bessere Wahrnehmung und Steuerung.</li>
+  <li>Die 49 Tage legen die Grundlage: Kraft, Feinsteuerung, bewusstes Lösen.</li>
+  <li>Danach zum Erhalten 3- bis 4-mal pro Woche weiterüben. Ohne Training lässt die Wirkung wieder nach.</li></ul></details>
+  <details><summary>Start-Stopp-Methode</summary><ul>
+  <li>Eine bewährte Verhaltenstechnik zur Kontrolle, allein oder mit Partnerin.</li>
+  <li>Bei steigender Erregung kurz vor dem Punkt, an dem sich der Samenerguss nicht mehr aufhalten lässt, die Reizung unterbrechen.</li>
+  <li>Ruhig ausatmen und den Beckenboden bewusst <b>lösen</b> – nicht verkrampfen.</li>
+  <li>Warten, bis die Erregung deutlich nachlässt (meist 20 bis 30 Sekunden), dann weitermachen. Drei- bis viermal wiederholen.</li>
+  <li>Variante „Squeeze“: in der Pause einige Sekunden festen Druck direkt unterhalb der Eichel ausüben.</li>
+  <li>Die Übungen „Langsam lösen“, „Fahrstuhl“ und „Feindosierung“ trainieren genau die Wahrnehmung und Steuerung, die dafür gebraucht wird.</li></ul></details>
+  <details><summary>Sicherheit und Arzt</summary><ul>
+  <li>Kein Pressen und kein Luftanhalten: Das treibt den Blutdruck hoch.</li>
+  <li>Nicht während des Wasserlassens üben.</li>
+  <li>Bei Schmerzen aufhören.</li>
+  <li>Vorher ärztlich abklären: nach Prostata-Operation oder Bestrahlung, bei Schmerzen im Becken, Problemen beim Wasserlassen oder Blut im Urin oder Samen.</li>
+  <li>Bei anhaltenden Problemen mit dem Samenerguss ist der Urologe der richtige Ansprechpartner – es gibt auch wirksame Behandlungen.</li></ul></details>
+  <details><summary>Ton auf iPhone und iPad</summary><ul>
+  <li>Ist das Gerät stumm geschaltet, sind die Signaltöne nicht zu hören. Die Sprachansage funktioniert meist trotzdem.</li>
+  <li>Während des Trainings bleibt der Bildschirm an, solange die App offen ist.</li></ul></details>`;
+}
+
+function viewMehr(){
+  const s = S.s;
+  return `<h1>Einstellungen</h1>
+  <div class="card">
+  <label class="sw">Signaltöne<input type="checkbox" data-set="ton" ${s.ton?"checked":""}></label>
+  <label class="sw">Sprachansage<input type="checkbox" data-set="sprache" ${s.sprache?"checked":""}></label>
+  <button class="btn sec small" data-act="probe">Ton und Sprache testen</button></div>
+  <div class="card"><b>Schriftgröße</b><div class="pos">${["Klein","Normal","Groß","Sehr groß"].map((n,i)=>`<button class="${s.groesse===i?"on":""}" data-font="${i}">${n}</button>`).join("")}</div></div>
+  <div class="card"><b>Startdatum</b> <span class="mut">(Tag 1)</span><input type="date" id="stDate" value="${S.start}"><button class="btn sec small" data-act="setStart">Startdatum speichern</button></div>
+  <div class="card"><b>PIN-Sperre</b><p class="mut">Sichtschutz beim Öffnen der App. Kein echter Datenschutz.</p>
+  ${s.pin?`<button class="btn sec small" data-act="pinOff">PIN entfernen</button>`:`<input type="password" inputmode="numeric" maxlength="4" id="pinIn" placeholder="4 Ziffern"><button class="btn sec small" data-act="pinOn">PIN festlegen</button>`}</div>
+  <div class="card"><b>Sicherung</b><p class="mut">Alle Daten liegen nur auf diesem Gerät. Mit einer Sicherung kannst du den Stand auf ein anderes Gerät übertragen.</p>
+  <button class="btn sec small" data-act="export">Sicherung erstellen</button>
+  <label class="btn sec small" style="text-align:center">Sicherung einlesen<input type="file" id="imp" accept=".json,application/json" style="display:none"></label></div>
+  <div class="card"><button class="btn warn small" data-act="reset">Programm neu starten (alles löschen)</button></div>
+  <p class="mut">Becken-Fit ${VERSION}</p>`;
+}
+
+/* ---------- Dialog ---------- */
+function ask(msg, okText){
+  return new Promise(res=>{
+    const m=$("#modal"); m.innerHTML=`<div class="card"><p>${msg}</p><div class="row"><button class="btn sec" id="mNo">Abbrechen</button><button class="btn" id="mOk">${okText||"OK"}</button></div></div>`;
+    m.classList.remove("hidden");
+    $("#mNo").onclick=()=>{m.classList.add("hidden");res(false);};
+    $("#mOk").onclick=()=>{m.classList.add("hidden");res(true);};
+  });
+}
+function info(msg){ return ask(msg).then(()=>{}); }
+
+/* ---------- Aktionen ---------- */
+$("#app").addEventListener("click", async e=>{
+  const pb = e.target.closest("[data-pos]");
+  if(pb && !pb.dataset.act){ curPos = pb.dataset.pos; render(); return; }
+  const db = e.target.closest("button[data-day]");
+  if(db && !db.dataset.act){ selDay = +db.dataset.day; curPos = null; render(); window.scrollTo(0,0); return; }
+  const ex = e.target.closest("[data-ex]");
+  if(ex){ selEx = ex.dataset.ex; render(); window.scrollTo(0,0); return; }
+  const fb = e.target.closest("[data-font]");
+  if(fb){ S.s.groesse = +fb.dataset.font; save(); render(); return; }
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const a = b.dataset.act;
+  if(a==="startToday"){ S.start = today(); save(); tab="heute"; curPos=null; render(); }
+  else if(a==="startDate"){ const v=$("#stDate").value; if(v){ S.start=v; save(); tab="heute"; render(); } }
+  else if(a==="setStart"){ const v=$("#stDate").value; if(v && await ask("Startdatum auf "+new Date(pu(v)).toLocaleDateString("de-DE",{timeZone:"UTC"})+" setzen? Bisherige Häkchen bleiben bei ihrer Tagesnummer.","Speichern")){ S.start=v; save(); render(); } }
+  else if(a==="backPlan"){ selDay=null; curPos=null; render(); }
+  else if(a==="backEx"){ selEx=null; render(); }
+  else if(a==="go"){ const d=+b.dataset.day, I=dayInfo(d), pos=curPos||I.pos; startRun(I.ids.filter(id=>EX[id].pos.includes(pos)), I.wi, pos, d); }
+  else if(a==="single"){ const wi=Math.max(0,Math.min(6,Math.floor((Math.max(1,dayNo())-1)/7))); startRun([b.dataset.id], wi, b.dataset.pos, null); }
+  else if(a==="probe"){ initAudio(); beep(660,.25); setTimeout(()=>beep(440,.25),400); setTimeout(()=>say("Anspannen. Lösen."),800); }
+  else if(a==="pinOn"){ const v=$("#pinIn").value; if(/^\d{4}$/.test(v)){ S.s.pin=v; save(); render(); info("PIN festgelegt."); } else info("Bitte genau 4 Ziffern eingeben."); }
+  else if(a==="pinOff"){ if(await ask("PIN-Sperre entfernen?","Entfernen")){ S.s.pin=""; save(); render(); } }
+  else if(a==="export") doExport();
+  else if(a==="reset"){ if(await ask("Wirklich alles löschen und neu beginnen? Alle Häkchen gehen verloren.","Alles löschen")){ S=JSON.parse(JSON.stringify(DEF)); save(); tab="heute"; curPos=null; render(); } }
+});
+$("#app").addEventListener("change", e=>{
+  if(e.target.dataset.set){ S.s[e.target.dataset.set]=e.target.checked; save(); }
+  if(e.target.id==="imp" && e.target.files[0]){
+    const r=new FileReader(); r.onload=async()=>{ try{ const o=JSON.parse(r.result); if(!o || !("done" in o)) throw 0;
+      if(await ask("Sicherung einlesen? Der aktuelle Stand wird ersetzt.","Einlesen")){ S=Object.assign({},DEF,o); S.s=Object.assign({},DEF.s,o.s||{}); save(); render(); info("Sicherung eingelesen."); } }
+      catch(x){ info("Diese Datei ist keine gültige Sicherung."); } }; r.readAsText(e.target.files[0]);
+  }
+});
+async function doExport(){
+  const name="BeckenFit-Sicherung-"+today()+".json";
+  const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
+  try { const f=new File([blob],name,{type:"application/json"}); if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:name}); return; } } catch(e){ if(e && e.name==="AbortError") return; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- Trainingsablauf ---------- */
+let R = null, timer = null;
+const LV = {an:1, halten:null, halb:.72, los:.4, pause:.4, ein:.8, aus:.4};
+const COL = {an:"var(--acc)", halten:"var(--acc)", halb:"var(--acc)", los:"var(--rel)", pause:"#4b6d96", ein:"var(--ein)", aus:"var(--rel)"};
+
+function startRun(ids, wi, pos, day){
+  if(!ids.length){ info("Für diese Haltung gibt es heute keine passenden Übungen. Bitte eine andere Haltung wählen."); return; }
+  initAudio(); say("Los geht's"); wake(true);
+  R = {list:ids.map(id=>({id, ph:buildEx(id,wi)})), ei:0, pi:0, pos, day, wi, lv:.4, paused:false, end:0, left:0, t0:Date.now()};
+  $("#run").classList.remove("hidden"); showIntro();
+}
+function runTop(){ return `<div class="rtop"><span class="mut">Übung ${R.ei+1} von ${R.list.length}</span><button data-r="close">✕ Beenden</button></div>`; }
+function showIntro(){
+  clearInterval(timer);
+  const it=R.list[R.ei], e=EX[it.id];
+  $("#run").innerHTML = runTop() + `<h1>${e.name}</h1><p class="mut">${POS[R.pos].i} ${POS[R.pos].n} · etwa ${fmtMin(dur(it.ph))}</p>
+  <div class="card"><ol>${e.info.map(x=>`<li>${x}</li>`).join("")}</ol></div>
+  ${R.ei===0?`<div class="card"><b>Haltung:</b> ${POS[R.pos].t}</div>`:""}
+  <button class="btn" data-r="play">▶ Los</button><button class="btn sec" data-r="skip">Übung überspringen</button>`;
+}
+function showPlay(){
+  $("#run").innerHTML = runTop() + `<p style="text-align:center;margin:6px 0"><b>${EX[R.list[R.ei].id].name}</b></p>
+  <div class="stage"><div id="circle"></div></div><div id="rLabel"></div><div id="rCount"></div><div id="rRep"></div>
+  <div class="row"><button class="btn sec" data-r="pause" id="rPause">⏸ Pause</button><button class="btn sec" data-r="skip">Überspringen</button></div>`;
+  R.pi=0; R.lv=.4; R.paused=false; startPhase();
+  clearInterval(timer); timer=setInterval(tick,200);
+}
+function startPhase(secs){
+  const p=R.list[R.ei].ph[R.pi];
+  const s = secs!==undefined ? secs : p.s;
+  R.end = Date.now()+s*1000;
+  const tgt = p.lv!==undefined ? p.lv : (LV[p.t]===null ? R.lv : LV[p.t]);
+  R.lv = tgt;
+  const c=$("#circle");
+  c.style.transition = `transform ${Math.max(.3, (p.t==="halten"||p.t==="halb")?.4:s*.85)}s ease-in-out, background-color .4s`;
+  c.style.transform = `scale(${tgt})`; c.style.backgroundColor = COL[p.t];
+  $("#rLabel").textContent = p.txt;
+  let r = p.of ? (p.set? `Impuls ${p.rep} von ${p.of} · Satz ${p.set} von ${p.sets}` : `Durchgang ${p.rep} von ${p.of}`) : "";
+  if(p.set && !p.rep) r = `Satz ${p.set} von ${p.sets} geschafft`;
+  $("#rRep").textContent = r;
+  if(secs===undefined){
+    if(["an","halten","halb"].includes(p.t)) beep(p.q?720:660, p.q?.12:.22); else if(p.t==="ein") beep(520,.18,.15); else if(p.t!=="pause") beep(440, p.q?.12:.22);
+    if(!p.q) say(p.say || p.txt.split(" – ")[0]);
+  }
+  tick();
+}
+function tick(){
+  if(!R || R.paused) return;
+  const left=R.end-Date.now();
+  const cnt=$("#rCount"); if(cnt) cnt.textContent = Math.max(0, Math.ceil(left/1000));
+  if(left<=0){
+    R.pi++;
+    if(R.pi >= R.list[R.ei].ph.length){ nextEx(); return; }
+    startPhase();
+  }
+}
+function nextEx(){
+  clearInterval(timer); R.ei++;
+  if(R.ei >= R.list.length) finish(); else { beep(880,.3,.2); showIntro(); say("Nächste Übung: "+EX[R.list[R.ei].id].name); }
+}
+function finish(){
+  clearInterval(timer); wake(false);
+  const min = Math.round((Date.now()-R.t0)/60000);
+  if(R.day){ const d=R.day; S.done[d] = {n:(S.done[d]?S.done[d].n:0)+1, last:today()}; }
+  S.log.push({date:today(), day:R.day, pos:R.pos, min}); save();
+  beep(660,.2); setTimeout(()=>beep(880,.35),250); say("Geschafft. Gut gemacht.");
+  const I = R.day ? dayInfo(R.day) : null;
+  $("#run").innerHTML = `<div style="flex:1;display:flex;flex-direction:column;justify-content:center"><h1 style="text-align:center;font-size:2rem">✓ Geschafft</h1>
+  <p style="text-align:center" class="mut">${R.day?(R.day<=TAGE?"Tag "+R.day+" von "+TAGE:"Erhaltung"):"Einzelübung"} · etwa ${Math.max(1,min)} Min.</p>
+  ${I?`<div class="card"><b>Aufgabe für den Alltag</b><p>${I.alltag}</p></div>`:""}
+  <button class="btn" data-r="end">Fertig</button></div>`;
+}
+function stopRun(){ clearInterval(timer); wake(false); try{speechSynthesis.cancel();}catch(e){} R=null; $("#run").classList.add("hidden"); $("#run").innerHTML=""; render(); }
+
+$("#run").addEventListener("click", async e=>{
+  const b=e.target.closest("[data-r]"); if(!b) return;
+  const a=b.dataset.r;
+  if(a==="end"){ stopRun(); return; }
+  if(!R) return;
+  if(a==="play"){ initAudio(); showPlay(); }
+  else if(a==="skip"){ nextEx(); }
+  else if(a==="pause"){
+    const c=$("#circle");
+    if(!R.paused){ R.paused=true; R.left=Math.max(0,R.end-Date.now()); const cs=getComputedStyle(c).transform; c.style.transition="none"; c.style.transform=cs; b.textContent="▶ Weiter"; $("#rLabel").textContent="Pause – ganz locker lassen"; wake(false); try{speechSynthesis.cancel();}catch(x){} }
+    else { R.paused=false; b.textContent="⏸ Pause"; wake(true); startPhase(R.left/1000); }
+  }
+  else if(a==="close"){ const wasP=R.paused; R.paused=true; R.left=Math.max(0,R.end-Date.now());
+    if(await ask("Training beenden? Dieser Durchgang wird nicht abgehakt.","Beenden")) stopRun();
+    else if(R){ R.paused=wasP; if(!wasP && $("#circle")) startPhase(R.left/1000); } }
+  else if(a==="end"){ stopRun(); }
+});
+
+/* ---------- PIN-Sperre ---------- */
+function lock(){
+  if(!S.s.pin) return;
+  let v=""; const L=$("#lock"); L.classList.remove("hidden");
+  const draw=()=>{ L.innerHTML=`<h1>Becken-Fit</h1><p class="mut">PIN eingeben</p><div class="dots">${"●".repeat(v.length)}${"○".repeat(4-v.length)}</div>
+    <div class="pad">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?"<span></span>":`<button data-k="${k}">${k}</button>`).join("")}</div>`; };
+  draw();
+  L.onclick=e=>{ const b=e.target.closest("[data-k]"); if(!b) return; const k=b.dataset.k;
+    if(k==="⌫") v=v.slice(0,-1); else if(v.length<4) v+=k;
+    if(v.length===4){ if(v===S.s.pin){ L.classList.add("hidden"); L.innerHTML=""; return; } v=""; draw(); L.querySelector(".mut").textContent="Falsche PIN – bitte erneut"; return; }
+    draw(); };
+}
+
+/* ---------- Start ---------- */
+if("speechSynthesis" in window){ try{ speechSynthesis.onvoiceschanged=()=>{ const v=speechSynthesis.getVoices(); voice=v.find(x=>/^de/i.test(x.lang))||voice; }; }catch(e){} }
+if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+render(); lock();
+</script>
+</body>
+</html>
