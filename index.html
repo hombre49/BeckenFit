@@ -84,7 +84,7 @@ input[type=date],input[type=password],select{font-size:1.1rem;padding:10px;borde
 <div id="modal" class="hidden"></div>
 <script>
 "use strict";
-const VERSION = "web-v3";
+const VERSION = "web-v4";
 const KEY = "beckenfit.v1";
 const TAGE = 49;
 
@@ -266,7 +266,9 @@ function breathify(ph){
       else { p.br="ein"; out.push(p); }
       continue; }
     if(p.t==="halten" || p.t==="halb"){
-      if(p.s<5){ p.br="aus"; out.push(p); continue; }
+      if(p.s<5){ p.br="frei"; const b=p.say || p.txt.split(" – ")[0];
+        if(!/hüsteln/i.test(b)) p.say = b+", ruhig weiteratmen";
+        out.push(p); continue; }
       const n=Math.max(2,2*Math.round(p.s/(2*TP().chunk))), base=Math.floor(p.s/n), ex=p.s%n, g=++GRP;
       for(let k=0;k<n;k++) out.push(Object.assign({},p,{s:base+(k<ex?1:0),br:k%2===0?"ein":"aus",grp:g,cont:k>0?1:0}));
       continue; }
